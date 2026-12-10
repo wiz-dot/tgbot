@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TG 提醒与看板 · 运营效果复盘</title>
+<style>
+:root{--bg:#f4f7f8;--ink:#15263a;--muted:#4e6073;--sub:#5d6d7b;--line:#dbe4e8;--navy:#101f34;--mint:#bcf5db;--teal:#096c59;--green:#007d68;--blue:#305eb8;--violet:#7b4cac;--ease:150ms}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid #386acd;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1280px;width:calc(100% - 64px);margin-inline:auto}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.brand b{border-radius:8px;background:var(--navy);color:var(--mint);display:grid;place-items:center;width:32px;height:32px;font-size:12px;letter-spacing:1px}
+nav{display:flex;align-items:center;gap:25px;color:var(--muted);font-weight:600}
+nav a:hover{color:var(--teal)}
+main{padding:28px 0 30px}
+section{scroll-margin-top:16px}
+.mast{display:flex;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:17px}
+.eyebrow{color:var(--teal);font-size:12px;font-weight:750;letter-spacing:.12em}
+h1{font-size:clamp(29px,4vw,48px);line-height:1.18;font-weight:780;letter-spacing:-.04em;margin-top:4px}
+.date{color:var(--muted);white-space:nowrap;padding-bottom:3px}
+.hero{border-radius:18px;background:radial-gradient(ellipse at right top,#254e51 0%,transparent 57%),var(--navy);color:#fff;padding:19px 24px 23px;box-shadow:0 12px 26px #14263a12}
+.hero-head{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #ffffff30}
+.hero h2{font-size:17px;color:#e5f3ef}
+.hero-head p{color:#c4d3db;font-size:13px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr}
+.outcome{padding:3px 26px 3px 0;min-width:0}
+.outcome+.outcome{padding:3px 0 3px 26px;border-left:1px solid #ffffff30}
+.outcome h3{font-size:15px;color:#edf7f4;font-weight:650;margin-bottom:5px}
+.comparison{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;line-height:1.05;white-space:nowrap}
+.before{color:#b3c4d0;font-size:clamp(24px,3vw,38px);font-weight:650;letter-spacing:-.055em}
+.after{color:var(--mint);font-size:clamp(35px,5vw,61px);font-weight:785;letter-spacing:-.06em}
+.arrow{color:#aabecc;font-size:22px}
+.delta{display:inline-block;border-radius:999px;color:#c3f9e3;background:#a9fbe322;padding:7px 10px;font-size:13px;font-weight:700;letter-spacing:0}
+.samples{color:#c9d6e0;font-size:13px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);margin-top:13px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.kpi-context{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding:6px 16px;background:#edf3f5;color:var(--muted);font-size:12px;border-radius:13px 13px 0 0}
+.kpi-context b{color:var(--ink)}
+.kpi{padding:9px 16px 11px;min-width:0}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi h3{font-size:13px;color:var(--muted);font-weight:650}
+.kpi .unit{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kpi strong{font-size:clamp(24px,2.85vw,35px);font-weight:780;letter-spacing:-.05em;line-height:1.2;margin-top:2px;display:block;white-space:nowrap}
+.kpi small{display:block;color:var(--teal);font-size:12px;margin-top:3px}
+.kpi .metric-note{color:var(--muted);font-size:12px;margin-top:5px}
+.report-section{margin-top:25px}
+.section-head{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin-bottom:11px}
+.section-head h2{font-size:22px;letter-spacing:-.025em;line-height:1.2}
+.section-head p{color:var(--muted);margin-top:4px;font-size:13px}
+.segmented{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:3px;background:#e7eef0;border-radius:10px}
+.segmented button{border:0;background:transparent;border-radius:7px;padding:6px 11px;color:var(--muted);font-size:13px;white-space:nowrap;transition:background var(--ease),color var(--ease)}
+.segmented button:hover{color:var(--ink);background:#f5faf9}
+.segmented button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #14263819}
+.chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chart-card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0}
+.chart-card{padding:12px 13px 9px}
+.chart-title{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 2px}
+.chart-title h3{font-size:15px}
+.chart-title small{color:var(--sub);font-size:12px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:#526579;font-family:inherit;font-size:11px}
+.chart .tick{font-weight:640}
+.chart .gridline{stroke:#e3e9ee;stroke-width:1}
+.chart .axis{stroke:#a9b9c7;stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair;outline:none}
+.chart .hit:focus-visible{fill:#203e8011;stroke:#7491c1;stroke-dasharray:3 3}
+.chart .range{stroke:#8195ac;stroke-width:1;stroke-dasharray:3 4}
+.series-0{--series:var(--green)}.series-1{--series:var(--blue)}.series-2{--series:var(--violet)}
+.key{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.key i{display:inline-block;width:8px;height:8px;background:var(--series);border-radius:100%;flex:none}
+.key.series-1 i{border-radius:1px}
+.key.series-2 i{border-radius:0;transform:rotate(45deg);background:#fff;border:2px solid var(--series);width:7px;height:7px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--muted)}
+.endpoints{display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;margin:2px 2px 0;padding-top:8px;border-top:1px solid #edf1f4;color:var(--muted);font-size:12px}
+.endpoints b{color:var(--series);font-size:14px}
+.phase-name{color:var(--sub)}
+.panel{padding:13px 15px}
+.s-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.s-card{--s-accent:var(--teal);border-top:3px solid var(--s-accent);padding:0;overflow:hidden}
+.s-card:nth-child(2){--s-accent:var(--blue)}
+.s-head{padding:11px 16px 10px;background:#f0f5f5;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.s-card:nth-child(2) .s-head{background:#f0f4fa}
+.s-head h3{font-size:17px;line-height:1.2}
+.s-head span{color:var(--muted);font-size:12px;white-space:nowrap}
+.s-dates{color:var(--muted);font-size:12px;padding:8px 16px 2px}
+.s-metrics{margin:0;padding:0 16px 4px}
+.s-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e9eef1}
+.s-row:last-child{border-bottom:0}
+.s-row dt{color:var(--ink);font-weight:650;font-size:13px}
+.s-row dt span{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.s-row dd{margin:0;text-align:right;white-space:nowrap;color:var(--muted)}
+.s-row .measure{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.s-row strong{font-size:20px;font-weight:780;color:var(--ink)}
+.s-row .favorable{color:var(--s-accent)}
+.s-row .sample{font-size:12px}
+.s-row .sample b{margin-left:6px;color:#725319;background:#fff4db;border-radius:4px;padding:1px 4px}
+.daily-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 15px;padding-bottom:9px}
+.daily-total{font-size:22px;font-weight:780;letter-spacing:-.035em}
+.daily-total small{font-size:13px;color:var(--muted);font-weight:550;letter-spacing:0}
+.daily-legend{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.daily-scroll,.table-scroll{overflow-x:auto}
+#daily-chart{min-width:670px}
+#daily-chart text{font-size:11px}
+.daily-strip{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:7px;margin:8px 0 1px}
+.daily-strip span{border-radius:7px;padding:6px 10px;background:#edf3f5;color:var(--muted);font-size:12px}
+.daily-strip b{margin-inline:4px;color:var(--ink)}
+.daily-conclusion{margin-top:10px;padding:2px 0 2px 10px;border-left:3px solid #afd4c7;color:#255d4f;font-size:13px;font-weight:650}
+.tablist{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);padding:0 12px}
+.tablist button{background:none;border:0;border-bottom:2px solid transparent;padding:11px 10px 9px;color:var(--muted);font-weight:650}
+.tablist button[aria-selected="true"]{border-bottom-color:var(--teal);color:var(--teal)}
+.detail-panel{padding:10px 12px 12px}
+.detail-card{padding:0;overflow:hidden}
+.detail-note{color:var(--muted);font-size:13px;padding:6px 0 11px}
+.detail-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.detail-heading select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.breakdown-lead{color:var(--teal);font-weight:700;font-size:14px;margin:2px 0 7px}
+.breakdown-note{color:var(--muted);font-size:12px;margin:7px 0}
+.breakdown th,.breakdown td{padding:6px 7px}
+.breakdown{min-width:835px}
+#role-detail-table{min-width:650px}
+.breakdown .business-row th{background:#e8eef2;text-align:left;font-size:12px;color:#3d5369;padding-block:4px}
+.breakdown .period-2{font-weight:700}
+.breakdown .delta-start{border-left:1px solid var(--line)}
+.breakdown .small-n{color:#7b5a2e;font-size:11px}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:center;font-size:13px;white-space:nowrap}
+thead th{background:#edf3f5;padding:7px 8px;font-size:12px}
+thead tr:first-child th{border-radius:5px 5px 0 0}
+thead span{display:block;font-weight:500;color:var(--muted);margin-top:2px}
+tbody td,tbody th{border-bottom:1px solid #e9eef1;padding:8px}
+tbody th,thead th:first-child[scope="col"]{text-align:left}
+tbody th{font-weight:600}
+tbody tr:hover td,tbody tr:hover th{background:#f3f8f7}
+.period-2{background:#f0f8f5}
+.group-start{border-left:1px solid #dbe4e8}
+.highlight td,.highlight th{font-weight:730;color:var(--teal)}
+.actual{color:var(--sub);font-weight:450;font-size:12px;white-space:nowrap}
+.sticky-col{position:sticky;left:0;background:#fff;z-index:1;padding-right:12px}
+thead .sticky-col{background:#edf3f5;z-index:2}
+.matrix{table-layout:fixed}
+.matrix th,.matrix td{white-space:normal;padding-inline:5px}
+.matrix .sticky-col{padding-inline:8px}
+.matrix .metric-col{width:164px}
+.matrix.single .metric-col{width:28%}
+#data-table:not(.single),#case-table:not(.single){min-width:990px}
+#data-table.single,#case-table.single,#cohort-table{min-width:455px}
+.detail-subhead{font-size:15px;margin:2px 0 8px;letter-spacing:0}
+#case-table tfoot :is(th,td){padding-block:8px;background:#edf3f5;font-weight:730;border-top:1px solid #dbe4e8}
+#case-table tfoot th{text-align:left}
+.item-up{color:#146756;font-weight:730}
+.item-down{color:#9a4f2c;font-weight:730}
+.empty{color:#5f7184}
+footer{border-top:1px solid var(--line);padding-top:11px;margin-top:19px;color:var(--muted);font-size:12px}
+footer summary{cursor:pointer;width:max-content;font-weight:650;color:var(--ink)}
+footer ul{margin:8px 0 0;padding-left:18px}
+.tip{position:fixed;z-index:8;max-width:calc(100vw - 16px);background:var(--navy);color:#fff;border-radius:9px;padding:9px 12px;box-shadow:0 6px 20px #14263839;pointer-events:none;font-size:13px;line-height:1.5}
+.tip div:first-child{font-weight:750;border-bottom:1px solid #ffffff38;margin-bottom:4px;padding-bottom:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:930px){
+ .comparison{gap:7px}
+ .delta{font-size:12px;padding:5px 8px}
+ .chart-grid{gap:8px}
+ .chart-card{padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+ body{background:#fff}
+ .wrap{width:100%;max-width:none}
+ .hero,.chart-card,.panel,.kpis{print-color-adjust:exact;break-inside:avoid}
+ nav,.segmented,.tip{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap"><div class="brand"><b>TG</b>工具效果复盘</div>
+  <nav aria-label="看板导航"><a href="#response">回复效率</a><a href="#s-tier">S 级群聊</a><a href="#warnings">去重预警</a><a href="#details">分组明细</a></nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="mast"><div><p class="eyebrow">TG 提醒与可视化看板</p><h1>三组运营首响与预警</h1></div><p class="date">2026/09/17–12/09 · 北京时间</p></div>
+ <section class="hero" aria-labelledby="hero-title">
+  <div class="hero-head"><h2 id="hero-title">5 分钟预警发出后 · 有效回复率</h2><p>三组合计　看板上线前 10/29–11/13 → 上线后 11/14–12/09</p></div>
+  <div class="hero-grid" id="hero-outcomes"></div>
+ </section>
+ <section class="kpis" id="kpis" aria-label="三组合计，运营首响：第 03 期对比第 02 期"></section>
+ <section class="report-section" id="response" aria-labelledby="response-title">
+  <div class="section-head"><div><h2 id="response-title">运营回复效率</h2><p>01 预警常态开启前　·　02 已开预警、未上看板　·　03 看板上线后</p></div>
+   <div class="segmented" id="groups" role="group" aria-label="图表和明细分组"></div>
+  </div>
+  <div class="chart-grid" id="trends"></div>
+ </section>
+ <section class="report-section" id="s-tier" aria-labelledby="s-title">
+  <div class="section-head"><div><h2 id="s-title">S 级群聊效果</h2><p>仅统计上班时间 · 对比第 02 期与第 03 期</p></div><p>海外、华语 S 级名册</p></div>
+  <div class="s-grid" id="s-cards"></div>
+ </section>
+ <section class="report-section" id="warnings" aria-labelledby="warnings-title">
+  <div class="section-head"><div><h2 id="warnings-title">每日去重预警发送量</h2><p>按天去重，跨日累计</p></div><div class="segmented" id="daily-phases" role="group" aria-label="选择预警发送量的统计周期"></div></div>
+  <div class="panel">
+   <div class="daily-head"><div class="daily-total" id="daily-total" aria-live="polite"></div><div class="daily-legend" id="daily-keys"></div></div>
+   <div class="daily-scroll"><svg id="daily-chart" class="chart" aria-label="每日去重预警条形图"></svg></div>
+   <div class="daily-strip" id="daily-strip"></div>
+   <p class="daily-conclusion" id="daily-conclusion"></p>
+  </div>
+ </section>
+ <section class="report-section" id="details" aria-labelledby="details-title">
+  <div class="section-head"><h2 id="details-title">分组明细</h2>
+   <div class="detail-heading"><p id="detail-scope"></p><select id="detail-group-filter" aria-label="选择业务组" hidden></select></div>
+  </div>
+  <div class="panel detail-card">
+   <div class="tablist" role="tablist" aria-label="明细类别">
+    <button id="tab-operating" type="button" role="tab" aria-selected="true" aria-controls="operating">运营指标</button>
+    <button id="tab-categories" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="categories">事项分类</button>
+    <button id="tab-cohorts" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="cohorts">同群复核</button>
+    <button id="tab-ops-groups" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="ops-groups">运营 Group</button>
+    <button id="tab-roles" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="reply-roles">首响角色</button>
+   </div>
+   <div class="detail-panel" id="operating" role="tabpanel" aria-labelledby="tab-operating">
+    <div class="table-scroll"><table class="matrix" id="data-table" aria-label="各组各周期的运营指标"></table></div>
+   </div>
+   <div class="detail-panel" id="categories" role="tabpanel" aria-labelledby="tab-categories" hidden>
+    <h3 class="detail-subhead" id="case-title">15 分钟首响率与变化贡献（02 → 03 期）</h3>
+    <div class="table-scroll"><table class="matrix" id="case-table" aria-labelledby="case-title"></table></div>
+   </div>
+   <div class="detail-panel" id="cohorts" role="tabpanel" aria-labelledby="tab-cohorts" hidden>
+    <p class="detail-note">只比较第 02、03 期均活跃的同一批群。API Broker 组上线后仅 5 件，作为补充参考。</p>
+    <div class="table-scroll"><table id="cohort-table" aria-label="同一批活跃群的十五分钟首响率"></table></div>
+   </div>
+   <div class="detail-panel" id="ops-groups" role="tabpanel" aria-labelledby="tab-ops-groups" hidden>
+    <p class="breakdown-lead" id="group-lead" hidden></p>
+    <div class="table-scroll"><table class="breakdown" id="group-detail-table" aria-label="各运营 Group 三期首响效率"></table></div>
+    <p class="breakdown-note">展示有首响样本的运营 Group；两期任一对应样本少于 5 件时，变化仅标为「小样本」。</p>
+   </div>
+   <div class="detail-panel" id="reply-roles" role="tabpanel" aria-labelledby="tab-roles" hidden>
+    <p class="breakdown-lead" id="role-lead" hidden></p>
+    <div class="table-scroll"><table class="breakdown" id="role-detail-table" aria-label="运营、BD 和客服三期首响数量及耗时"></table></div>
+    <p class="breakdown-note">按复盘源表的首响角色统计；任一期少于 5 件时，变化标为「小样本」。</p>
+   </div>
+  </div>
+ </section>
+ <footer><details><summary>统计口径与来源</summary>
+  <ul>
+   <li>运营首响从事项发起计时，只统计上班时间内的有效回复；观察不足不计入对应时限分母。</li>
+   <li>华语与 API Broker 第 01 期无记录；第 02 期按各组实际起止日计算。海外 10/05 为预警过渡日。</li>
+   <li>顶部两项预警回复率从 5 分钟预警发出时计时，来自预警效果截图，仅提供三组合计；统计日期与运营指标不同。</li>
+   <li>S 级群聊来自另行提供的截图。只提供海外、华语两组的第 02、03 期；预警后的回复率按截图样本，不与三组合计相加。</li>
+   <li>事项「贡献」拆分第 02 → 03 期首响率变化，包含各类达标率和样本占比的变化；— 表示无可观察样本。</li>
+   <li>海外渠道组三个周期只统计上班时间新增、需我方处理的事项。三组合计采用更新后的海外样本，华语和 API Broker 沿用原口径。</li>
+   <li>海外运营 Group、事项分类、同群复核及首响角色按更新后的明细计算；有消息 TG 群数仍按原活跃统计。</li>
+   <li>数据来源：TG BOT 复盘源表、上班时间新增事项补充复盘及截图、每日去重预警表、预警效果与 S 级群聊截图。前后比较为阶段观察。</li>
+  </ul>
+ </details></footer>
+ <noscript>请在支持 JavaScript 的浏览器中打开此看板。</noscript>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="dashboard-data">{"groups":["海外渠道组","华语渠道组","API Broker组","三组合计"],"ops":[[{"date":"9/17–10/5","groups":14,"cases":7,"effective":[4,7],"rate5":[2,7],"rate15":[3,7],"rate30":[3,6],"avg":13.91,"median":7.03,"trim":[4.91,1.65],"insufficient":0,"late":[1,1,2],"alerts":13,"alertDays":19,"types":[[2,6],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},{"date":"10/6–11/13","groups":39,"cases":42,"effective":[34,42],"rate5":[13,42],"rate15":[20,42],"rate30":[25,38],"avg":19.8,"median":10.17,"trim":[9.77,5.46],"insufficient":0,"late":[14,5,3],"alerts":189,"alertDays":39,"types":[[11,20],[3,7],[1,3],[0,1],[0,0],[1,1],[0,1],[1,1],[3,8],[0,0]]},{"date":"11/14–12/9","groups":38,"cases":56,"effective":[51,56],"rate5":[27,55],"rate15":[40,53],"rate30":[45,49],"avg":12.27,"median":4.67,"trim":[6.57,3.25],"insufficient":3,"late":[9,2,2],"alerts":119,"alertDays":26,"types":[[11,19],[1,1],[3,4],[1,1],[0,0],[1,1],[1,1],[0,0],[22,26],[0,0]]}],[null,{"date":"10/29–11/13","groups":22,"cases":58,"effective":[54,58],"rate5":[54,58],"rate15":[53,57],"rate30":[53,57],"avg":1.1,"median":0.91,"trim":[1.1,0.91],"insufficient":1,"late":[0,0,4],"alerts":14,"alertDays":16,"types":[[5,6],[8,10],[31,32],[7,7],[0,0],[2,2],[0,0],[0,0],[0,0],[0,0]]},{"date":"11/14–12/9","groups":22,"cases":137,"effective":[135,137],"rate5":[132,137],"rate15":[130,132],"rate30":[126,128],"avg":1.36,"median":1.05,"trim":[1.36,1.05],"insufficient":5,"late":[0,1,1],"alerts":33,"alertDays":26,"types":[[19,19],[21,22],[54,55],[26,26],[3,3],[1,1],[1,1],[1,1],[0,0],[4,4]]}],[null,{"date":"10/15–11/13","groups":27,"cases":11,"effective":[10,11],"rate5":[5,11],"rate15":[8,11],"rate30":[8,11],"avg":20.98,"median":6.13,"trim":[5.09,3.26],"insufficient":0,"late":[2,0,1],"alerts":21,"alertDays":30,"types":[[1,1],[1,1],[0,0],[2,2],[4,5],[0,1],[0,1],[0,0],[0,0],[0,0]]},{"date":"11/14–12/9","groups":21,"cases":9,"effective":[9,9],"rate5":[7,9],"rate15":[8,8],"rate30":[8,8],"avg":3.7,"median":1.7,"trim":[3.7,1.7],"insufficient":1,"late":[0,0,0],"alerts":17,"alertDays":26,"types":[[0,0],[0,0],[1,1],[3,3],[4,4],[0,0],[0,0],[0,0],[0,0],[0,0]]}],[null,{"date":"各组实际窗口","groups":88,"cases":111,"effective":[98,111],"rate5":[72,111],"rate15":[81,110],"rate30":[86,106],"avg":9.62,"median":1.43,"trim":[3.48,1.2],"p90":29.64,"insufficient":1,"late":[16,5,8],"alerts":224,"alertDays":39,"types":[[17,27],[12,18],[32,35],[9,10],[4,5],[3,4],[0,2],[1,1],[3,8],[0,0]]},{"date":"11/14–12/09","groups":81,"cases":202,"effective":[195,202],"rate5":[166,201],"rate15":[178,193],"rate30":[179,185],"avg":4.32,"median":1.25,"trim":[2.79,1.25],"p90":8.6,"insufficient":9,"late":[9,3,3],"alerts":169,"alertDays":26,"types":[[30,38],[22,23],[58,60],[30,30],[7,7],[2,2],[2,2],[1,1],[22,26],[4,4]]}]],"daily":[["2026-09-17",0,0,null,null],["2026-09-18",0,0,null,null],["2026-09-19",0,0,null,null],["2026-09-20",0,0,null,null],["2026-09-21",0,0,null,null],["2026-09-22",0,0,null,null],["2026-09-23",0,0,null,null],["2026-09-24",0,0,null,null],["2026-09-25",0,0,null,null],["2026-09-26",0,0,null,null],["2026-09-27",0,0,null,null],["2026-09-28",0,0,null,null],["2026-09-29",0,0,null,null],["2026-09-30",0,0,null,null],["2026-10-01",0,0,null,null],["2026-10-02",0,0,null,null],["2026-10-03",0,0,null,null],["2026-10-04",0,0,null,null],["2026-10-05",0,13,null,null],["2026-10-06",1,5,null,null],["2026-10-07",1,11,null,null],["2026-10-08",1,3,null,null],["2026-10-09",1,1,null,null],["2026-10-10",1,9,null,null],["2026-10-11",1,5,null,null],["2026-10-12",1,7,null,null],["2026-10-13",1,4,null,null],["2026-10-14",1,22,null,null],["2026-10-15",1,11,null,5],["2026-10-16",1,16,null,8],["2026-10-17",1,6,null,0],["2026-10-18",1,1,null,0],["2026-10-19",1,6,null,0],["2026-10-20",1,2,null,0],["2026-10-21",1,0,null,0],["2026-10-22",1,0,null,0],["2026-10-23",1,6,null,0],["2026-10-24",1,1,null,0],["2026-10-25",1,0,null,0],["2026-10-26",1,3,null,0],["2026-10-27",1,0,null,0],["2026-10-28",1,11,null,0],["2026-10-29",1,5,2,1],["2026-10-30",1,2,3,0],["2026-10-31",1,1,0,1],["2026-11-01",1,4,0,0],["2026-11-02",1,3,0,2],["2026-11-03",1,3,1,1],["2026-11-04",1,3,0,0],["2026-11-05",1,3,3,1],["2026-11-06",1,1,0,0],["2026-11-07",1,2,1,0],["2026-11-08",1,0,0,1],["2026-11-09",1,9,0,0],["2026-11-10",1,4,2,0],["2026-11-11",1,7,0,1],["2026-11-12",1,7,1,0],["2026-11-13",1,5,1,0],["2026-11-14",2,3,0,1],["2026-11-15",2,6,0,0],["2026-11-16",2,6,0,0],["2026-11-17",2,6,0,1],["2026-11-18",2,6,1,1],["2026-11-19",2,3,1,0],["2026-11-20",2,4,1,0],["2026-11-21",2,2,1,0],["2026-11-22",2,0,2,5],["2026-11-23",2,2,0,0],["2026-11-24",2,5,0,0],["2026-11-25",2,4,1,0],["2026-11-26",2,11,6,3],["2026-11-27",2,7,0,3],["2026-11-28",2,1,1,0],["2026-11-29",2,0,2,0],["2026-11-30",2,4,1,1],["2026-12-01",2,6,1,1],["2026-12-02",2,8,1,0],["2026-12-03",2,9,0,0],["2026-12-04",2,3,1,0],["2026-12-05",2,4,1,0],["2026-12-06",2,1,4,0],["2026-12-07",2,2,3,1],["2026-12-08",2,5,4,0],["2026-12-09",2,11,1,0]],"cohorts":[[37,[20,42],[40,53]],[18,[51,54],[125,127]],[20,[8,10],[5,5]]],"categories":["活动／赛事","产品","账号","资金","API","其他沟通","行程安排","内容合作","专项复核（原快照未细分）","费用／返佣／VIP（专项细分）"],"itemChanges":[{"items":[0.17,1.78,3.09,2.12,null,-0.26,2.12,-1.25,20.08,null],"total":27.85},{"items":[2.03,2.69,-0.02,0.52,0.16,-0.19,0.05,0.05,null,0.21],"total":5.5},{"items":[-2.48,-2.48,3.41,5.27,10.33,6.61,6.61,null,null,null],"total":27.27},{"items":[3.67,3.76,1.5,2.61,0.67,0.22,1.61,-0.1,4.11,0.55],"total":18.59}],"outcome":[{"minutes":15,"before":[10,23],"after":[27,42]},{"minutes":30,"before":[14,23],"after":[33,42]}],"opsGroups":[[{"label":"Group AF","periods":[{"rate15":[1,1],"replies":1,"median":0.68},{"rate15":[4,6],"replies":6,"median":12.25},{"rate15":[3,3],"replies":3,"median":0.78}]},{"label":"Group CIS","periods":[null,null,{"rate15":[0,1],"replies":1,"median":90.32}]},{"label":"Group E","periods":[{"rate15":[2,6],"replies":3,"median":12.4},{"rate15":[15,34],"replies":26,"median":8.58},{"rate15":[36,48],"replies":46,"median":4.72}]},{"label":"Group EL","periods":[null,{"rate15":[1,1],"replies":1,"median":1.7},null]},{"label":"Group T","periods":[null,{"rate15":[0,1],"replies":1,"median":105.55},{"rate15":[1,1],"replies":1,"median":0.4}]}],[{"label":"Group A","periods":[null,{"rate15":[2,2],"median":0.85,"replies":2},{"rate15":[11,11],"median":0.88,"replies":12}]},{"label":"Group C","periods":[null,{"rate15":[3,3],"median":0.74,"replies":4},{"rate15":[4,4],"median":1.65,"replies":4}]},{"label":"Group H","periods":[null,{"rate15":[17,18],"median":1.12,"replies":17},{"rate15":[48,49],"median":1.11,"replies":50}]},{"label":"Group I","periods":[null,{"rate15":[4,4],"median":0.49,"replies":4},{"rate15":[19,20],"median":0.53,"replies":19}]},{"label":"Group S","periods":[null,{"rate15":[9,9],"median":0.77,"replies":9},{"rate15":[14,14],"median":1.23,"replies":14}]},{"label":"Group Z","periods":[null,{"rate15":[18,20],"median":0.72,"replies":18},{"rate15":[34,34],"median":1.33,"replies":36}]},{"label":"Group 自营","periods":[null,{"rate15":[0,1],"median":null,"replies":0},{"rate15":[0,0],"median":null,"replies":0}]}],[{"label":"Group API","periods":[null,{"rate15":[8,11],"median":6.13,"replies":10},{"rate15":[8,8],"median":1.7,"replies":9}]}]],"replyRoles":[[{"label":"运营","periods":[{"replies":3,"median":12.4},{"replies":27,"median":9.716666666666667},{"replies":37,"median":6.683333333333334}]},{"label":"BD","periods":[{"replies":0,"median":null},{"replies":2,"median":44.45},{"replies":2,"median":46.11666666666667}]},{"label":"客服","periods":[{"replies":1,"median":0.6833333333333333},{"replies":5,"median":16.216666666666665},{"replies":12,"median":1.6916666666666667}]}],[{"label":"BD","periods":[null,{"replies":2,"median":0.385},{"replies":0,"median":null}]},{"label":"客服","periods":[null,{"replies":52,"median":0.95},{"replies":135,"median":1.05}]}],[{"label":"运营","periods":[null,{"replies":6,"median":6.13},{"replies":6,"median":1.5499999999999998}]},{"label":"BD","periods":[null,{"replies":2,"median":72.975},{"replies":0,"median":null}]},{"label":"客服","periods":[null,{"replies":2,"median":1.175},{"replies":3,"median":9.37}]}]],"sTier":[{"name":"海外","roster":13,"before":"10/06–11/13","after":"11/14–12/09","effective":[[23,28],[33,35]],"median":[5.75,2.12],"alertReply":[[9,30],[10,12]],"alert30Daily":[0.83,0.28]},{"name":"华语","roster":35,"before":"10/29–11/13","after":"11/14–12/09","effective":[[54,58],[135,137]],"median":[0.91,1.05],"alertReply":[[0,4],[5,6]],"alert30Daily":[0.67,0.06]}]}</script>
+<script>
+'use strict';
+const D = JSON.parse(document.querySelector('#dashboard-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const variants=[0,1,2];
+const colors=['var(--green)','var(--blue)','var(--violet)'];
+const groupLabel=i=>i===2?'API Broker 组':D.groups[i];
+const shortGroups=['海外','华语','API'];
+const phaseNo=i=>'0'+(i+1);
+const rate=pair=>pair?.[1]?100*pair[0]/pair[1]:null;
+const fmt=(v,n=2)=>v==null?'—':v.toFixed(n);
+const pct=(pair,n=2)=>fmt(rate(pair),n)+'%';
+const pctOnly=pair=>pair?.[1]?pct(pair):'—';
+const counts=pair=>pair.join('/');
+const signed=(v,n=2)=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(n)}`;
+const ratioHtml=pair=>pair[1]?`${pct(pair)} <span class="actual">(${counts(pair)})</span>`:'—';
+const sum=xs=>xs.reduce((a,b)=>a+(b??0),0);
+let group=-1, dailyPhase=-1, tab='operating';
+const activeGroups=()=>group<0?variants:[group];
+
+const sRate=pair=>rate(pair)===0?'0%':pct(pair,1);
+const sRow=(title,caption,pre,post,unit,sample,favorable,small=false)=>`
+ <div class="s-row"><dt>${title}${caption?`<span>${caption}</span>`:''}</dt>
+ <dd><div class="measure">${pre} <span aria-hidden="true">→</span> <strong class="${favorable?'favorable':''}">${post}</strong>${unit?' '+unit:''}</div>
+ ${sample?`<div class="sample">${sample}${small?'<b>小样本</b>':''}</div>`:''}</dd></div>`;
+$('s-cards').innerHTML=D.sTier.map(row=>{
+ const [a,b]=row.effective,[c,d]=row.alertReply;
+ return `<article class="panel s-card"><div class="s-head"><h3>${row.name} S 级</h3><span>名册 ${row.roster} 群</span></div>
+ <p class="s-dates">看板上线前 ${row.before} → 上线后 ${row.after}</p>
+ <dl class="s-metrics">${sRow('上班时间有效回应率','',sRate(a),sRate(b),'',counts(a)+' → '+counts(b),rate(b)>rate(a))}
+ ${sRow('首响中位数','去极值',fmt(row.median[0]),fmt(row.median[1]),'分钟','',row.median[1]<row.median[0])}
+ ${sRow('预警后 15 分钟内有效回复率','从 5 分钟预警发出时计时',sRate(c),sRate(d),'',counts(c)+' → '+counts(d),rate(d)>rate(c),Math.min(c[1],d[1])<10)}
+ ${sRow('30 分钟预警日均次数','去重',fmt(row.alert30Daily[0]),fmt(row.alert30Daily[1]),'次','',row.alert30Daily[1]<row.alert30Daily[0])}</dl></article>`;
+}).join('');
+
+$('hero-outcomes').innerHTML=D.outcome.map(o=>`
+ <article class="outcome"><h3>${o.minutes} 分钟内有效回复</h3>
+  <div class="comparison"><span class="before">${pct(o.before,1)}</span><span class="arrow" aria-hidden="true">→</span>
+   <strong class="after">${pct(o.after,1)}</strong><span class="delta">${signed(rate(o.after)-rate(o.before),1)} 个百分点</span></div>
+  <p class="samples">上线前 ${counts(o.before)}　·　上线后 ${counts(o.after)}</p>
+ </article>`).join('');
+
+const [,before,after]=D.ops[3];
+const allOver90=variants.every(g=>rate(D.ops[g][2]?.rate30)>90);
+const kpis=[
+ ['15 分钟首响率',pct(after.rate15),null,`${signed(rate(after.rate15)-rate(before.rate15))} 个百分点`],
+ ['30 分钟首响率',pct(after.rate30),null,`${signed(rate(after.rate30)-rate(before.rate30))} 个百分点`],
+ ['首响中位数',fmt(after.median),'分钟',`02 期 ${fmt(before.median)} 分钟`],
+ ['上班时间有效回应率',pct(after.effective),null,`${signed(rate(after.effective)-rate(before.effective))} 个百分点`],
+ ['首响 P90',fmt(after.p90),'分钟',`02 期 ${fmt(before.p90)} 分钟`,
+  '有有效回复的事项中，约九成在此时间内收到首响。越低，说明较慢的回复也更快。']
+];
+$('kpis').innerHTML='<div class="kpi-context"><b>运营首响 · 三组合计</b><span>03 期对比 02 期</span></div>'+
+ kpis.map(([title,val,unit,note,description])=>`<article class="kpi"><h3>${title}</h3><strong>${val}${unit?` <span class="unit">${unit}</span>`:''}</strong><small>${note}</small>${description?`<p class="metric-note">${description}</p>`:''}</article>`).join('');
+
+function segment(id,labels,values,get,onChange){
+ const root=$(id);
+ root.innerHTML=labels.map((label,i)=>`<button type="button" aria-pressed="${get()===values[i]}" data-v="${values[i]}">${esc(label)}</button>`).join('');
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if (!btn || Number(btn.dataset.v)===get()) return;
+  onChange(Number(btn.dataset.v));
+  for(const item of root.children) item.setAttribute('aria-pressed',String(item===btn));
+ });
+}
+const groupLabels=['全部组别',...variants.map(groupLabel)];
+const groupValues=[-1,...variants];
+const detailFilter=$('detail-group-filter');
+detailFilter.innerHTML=groupValues.map((g,i)=>`<option value="${g}">${esc(groupLabels[i])}</option>`).join('');
+function setGroup(value){
+ group=value;
+ detailFilter.value=String(value);
+ for(const item of $('groups').children) item.setAttribute('aria-pressed',String(Number(item.dataset.v)===value));
+ hideTip(); drawTrends(); drawDaily(); drawDetails();
+}
+segment('groups',groupLabels,groupValues,()=>group,setGroup);
+detailFilter.addEventListener('change',()=>setGroup(Number(detailFilter.value)));
+segment('daily-phases',['全部周期','01','02','03'],[-1,0,1,2],()=>dailyPhase,value=>{
+ dailyPhase=value; hideTip(); drawDaily();
+});
+
+const svgNode=(name,attrs={})=>{
+ const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [key,val] of Object.entries(attrs)) node.setAttribute(key,val);
+ return node;
+};
+const tip=$('tip');
+function hideTip(){tip.hidden=true;}
+function showTip(rows,anchor,point){
+ tip.replaceChildren(...rows.map(s=>{const div=document.createElement('div');div.textContent=s;return div;}));
+ tip.hidden=false;
+ const bounds=anchor.getBoundingClientRect(), gap=10;
+ const x=point?.clientX??(bounds.left+bounds.width/2), y=point?.clientY??bounds.top;
+ const left=Math.min(Math.max(8,x+gap),window.innerWidth-tip.offsetWidth-8);
+ const top=y-gap-tip.offsetHeight>8?y-gap-tip.offsetHeight:Math.min(Math.max(8,y+gap),window.innerHeight-tip.offsetHeight-8);
+ tip.style.left=left+'px';tip.style.top=top+'px';
+}
+window.addEventListener('scroll',hideTip,{capture:true,passive:true});
+window.addEventListener('resize',hideTip);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+document.addEventListener('pointerdown', e=>{if(!e.target.closest('.hit'))hideTip();});
+
+function marker(g,x,y){
+ if(g===0) return `<circle cx="${x}" cy="${y}" r="4.2" fill="${colors[g]}" stroke="#fff" stroke-width="1.3"/>`;
+ if(g===1) return `<rect x="${x-4}" y="${y-4}" width="8" height="8" rx="1" fill="${colors[g]}" stroke="#fff" stroke-width="1.2"/>`;
+ return `<path d="M ${x} ${y-4.6} L ${x+4.6} ${y} L ${x} ${y+4.6} L ${x-4.6} ${y} Z" fill="#fff" stroke="${colors[g]}" stroke-width="1.6"/>`;
+}
+const metrics=[
+ {id:'rate15',label:'15 分钟首响率',unit:'%',ticks:[0,25,50,75,100],get:r=>rate(r?.rate15)},
+ {id:'rate30',label:'30 分钟首响率',unit:'%',ticks:[0,25,50,75,100],get:r=>rate(r?.rate30)},
+ {id:'median',label:'首响中位数',unit:'分钟',ticks:[0,3,6,9,12],get:r=>r?.median}
+];
+const valueFor=(metric,n)=>n==null?'无记录':fmt(n)+metric.unit;
+function drawTrends(){
+ const root=$('trends');
+ root.replaceChildren();
+ for(const metric of metrics){
+  const {label,unit,ticks,get}=metric;
+  const x=[75,202,329], low=134, high=19, left=34, right=359;
+  const y=v=>low-(low-high)*v/ticks.at(-1);
+  const card=document.createElement('article');
+  card.className='chart-card';
+  const caption=metric.id==='rate30'&&group<0&&allOver90?'03 期三组均超过 90%':unit;
+  card.innerHTML=`<div class="chart-title"><h3>${label}</h3><small>${caption}</small></div>`;
+  const svg=svgNode('svg',{class:'chart',viewBox:'0 0 370 165',role:'group','aria-label':label+'三周期折线图'});
+  const lines=ticks.map(t=>`<line class="${t===0?'axis':'gridline'}" x1="${left}" y1="${y(t)}" x2="${right}" y2="${y(t)}"/>
+  <text x="${left-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
+  const plots=activeGroups().map(g=>{
+   const points=x.map((xx,p)=>[xx,get(D.ops[g][p])]).filter(point=>point[1]!=null).map(([xx,val])=>[xx,y(val)]);
+   return `<polyline points="${points.map(p=>p.join(',')).join(' ')}" stroke="${colors[g]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${g===2?'stroke-dasharray="5 4"':''} fill="none"/>
+   ${points.map(([xx,yy])=>marker(g,xx,yy)).join('')}`;
+  }).join('');
+  svg.innerHTML=lines+plots+x.map((xx,i)=>`<text class="tick" x="${xx}" y="154" text-anchor="middle">${phaseNo(i)}</text>`).join('');
+  x.forEach((xx,p)=>{
+   const tipRows=[`第 ${phaseNo(p)} 期 · ${label}`,...activeGroups().map(g=>{
+    const row=D.ops[g][p];
+    return `${groupLabel(g)}：${valueFor(metric,get(row))}${(row&&metric.id==='rate15')?' ('+counts(row.rate15)+')':''}${row?' · '+row.date:''}`;
+   })];
+   const l=p===0?left:(x[p-1]+xx)/2, r=p===2?right:(xx+x[p+1])/2;
+   const hit=svgNode('rect',{x:l,y:high-6,width:r-l,height:low-high+12,class:'hit',tabindex:0,'aria-label':tipRows.join('；')});
+   hit.addEventListener('pointermove',e=>showTip(tipRows,hit,e));
+   hit.addEventListener('pointerleave',()=>{if(document.activeElement!==hit)hideTip();});
+   hit.addEventListener('focus',()=>showTip(tipRows,hit));hit.addEventListener('blur',hideTip);
+   hit.addEventListener('click',e=>showTip(tipRows,hit,e));
+   svg.append(hit);
+  });
+  card.append(svg);
+  const last=document.createElement('div');last.className='endpoints';
+  last.innerHTML='<span class="phase-name">03 期</span>'+activeGroups().map(g=>`<span class="key series-${g}"><i></i>${shortGroups[g]} <b>${valueFor(metric,get(D.ops[g][2]))}</b></span>`).join('');
+  card.append(last);
+  root.append(card);
+ }
+}
+
+const dateLabel=d=>d.slice(5).replace('-','/');
+const phaseColors=['#f0f3f7','#edf3fa','#eaf5f0'];
+function keys(gs){
+ return `<div class="keys">${gs.map(g=>`<span class="key series-${g}"><i></i>${groupLabel(g)}</span>`).join('')}</div>`;
+}
+function dailyConclusion(gs,p,observed,daySum){
+ const scope=gs.length>1?'三组合计':groupLabel(gs[0]);
+ const phase=p===2?'看板上线后':`第 ${phaseNo(p)} 期`;
+ if(!observed.length) return `${phase}，${scope}暂无预警记录。`;
+ const total=sum(observed.map(daySum));
+ if(p===2&&gs.length===variants.length){
+  const before=D.ops[3][1];
+  const delta=total-before.alerts;
+  const percent=before.alerts>0?`，${delta<0?'降幅':'增幅'} ${fmt(100*Math.abs(delta)/before.alerts,1)}%`:'';
+  const change=delta===0?'持平':`${delta<0?'减少':'增加'} ${Math.abs(delta)} 条${percent}`;
+  return `三组合计去重预警总量较上一周期${change}。`;
+ }
+ return `${phase}，${scope}累计发送去重预警 ${total} 条。`;
+}
+function drawDaily(){
+ const gs=activeGroups();
+ const picked=D.daily.filter(day=>dailyPhase<0||day[1]===dailyPhase);
+ const present=day=>gs.some(g=>day[2+g]!=null);
+ const daySum=day=>sum(gs.map(g=>day[2+g]));
+ const periodSum=sum(picked.map(daySum)), days=picked.filter(present).length;
+ $('daily-total').innerHTML=(days?`${periodSum} <small>条</small>`:'无记录')+
+   ` <small>· ${dateLabel(picked[0][0])}–${dateLabel(picked.at(-1)[0])}</small>`;
+ $('daily-keys').innerHTML=keys(gs);
+ const periods=dailyPhase<0?variants:[dailyPhase];
+ $('daily-strip').innerHTML=periods.map(p=>{
+  const rows=picked.filter(day=>day[1]===p);
+  return `<span>${phaseNo(p)} <b>${rows.some(present)?sum(rows.map(daySum))+' 条':'无记录'}</b></span>`;
+ }).join('');
+ const conclusionPhase=dailyPhase<0?2:dailyPhase;
+ const observed=picked.filter(day=>day[1]===conclusionPhase&&present(day));
+ $('daily-conclusion').textContent=dailyConclusion(gs,conclusionPhase,observed,daySum);
+ const svg=$('daily-chart'), W=1198, H=213, left=37, right=W-13, top=14, bottom=178;
+ const step=(right-left)/picked.length, maxVal=Math.max(...picked.map(daySum));
+ const gap=maxVal>=17?5:maxVal>=7?2:1;
+ const upper=Math.max(gap*3,Math.ceil(maxVal/gap)*gap);
+ const y=n=>bottom-(bottom-top)*n/upper;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.setAttribute('role','group');
+ const bands=periods.map(p=>{
+  const from=picked.findIndex(d=>d[1]===p), len=picked.filter(d=>d[1]===p).length;
+  return `<rect x="${left+from*step}" y="${top}" width="${len*step}" height="${bottom-top}" fill="${phaseColors[p]}"/>
+   ${from>0?`<line class="range" x1="${left+from*step}" x2="${left+from*step}" y1="${top}" y2="${bottom}"/>`:''}`;
+ }).join('');
+ let gridLines='';
+ for(let n=0;n<=upper;n+=gap)gridLines+=`<line class="${n?'gridline':'axis'}" x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}"/>
+  <text x="${left-8}" y="${y(n)+4}" text-anchor="end">${n}</text>`;
+ const visibleTicks=new Set([0,picked.length-1,...picked.flatMap((d,i)=>i&&d[1]!==picked[i-1][1]?[i]:[])]);
+ const stride=picked.length>50?7:Math.ceil(picked.length/8);
+ for(let i=stride;i<picked.length;i+=stride) if([...visibleTicks].every(j=>Math.abs(i-j)*step>=40))visibleTicks.add(i);
+ const calendar=picked.map((d,i)=>{
+  if(!visibleTicks.has(i))return '';
+  const x=left+(i+.5)*step;
+  return `<text class="tick" x="${x}" y="199" text-anchor="middle">${dateLabel(d[0])}</text>`;
+ }).join('');
+ const bars=picked.map((d,i)=>{
+  const cx=left+(i+.5)*step, bw=Math.min(step*.78,23);
+  let base=0, result='';
+  for(const g of gs){
+   const v=d[2+g];
+   if(!v)continue;
+   result+=`<rect x="${cx-bw/2}" y="${y(base+v)}" width="${bw}" height="${y(base)-y(base+v)}" fill="${colors[g]}"/>`;
+   base+=v;
+  }
+  return result;
+ }).join('');
+ const selection=svgNode('rect',{x:left,y:top,width:step,height:bottom-top,fill:'#193b6c10',stroke:'#8195ac','pointer-events':'none',visibility:'hidden'});
+ svg.innerHTML=bands+gridLines+bars+calendar;
+ svg.append(selection);
+ const hit=svgNode('rect',{x:left,y:top,width:right-left,height:bottom-top,class:'hit',tabindex:0,
+   role:'group','aria-label':'逐日预警发送条数；使用左右方向键浏览日期'});
+ svg.append(hit);
+ let index=Math.max(0,picked.findLastIndex(present));
+ function show(i,event,autoScroll=false){
+  index=Math.max(0,Math.min(picked.length-1,i));
+  const day=picked[index], [dt,p]=day;
+  selection.setAttribute('x',left+index*step);
+  selection.setAttribute('visibility','visible');
+  const rows=[`${dateLabel(dt)} · 第 ${phaseNo(p)} 期${present(day)?' · '+daySum(day)+' 条':''}`,
+   ...gs.map(g=>`${groupLabel(g)}：${day[g+2]==null?'无记录':day[g+2]+' 条'}`)];
+  hit.setAttribute('aria-label',rows.join('；')+'；使用左右方向键浏览日期');
+  const bounds=selection.getBoundingClientRect(), scroller=svg.parentElement;
+  if(autoScroll){
+   const area=scroller.getBoundingClientRect();
+   if(bounds.left<area.left||bounds.right>area.right)scroller.scrollLeft+=bounds.left-area.left-area.width/2;
+  }
+  showTip(rows,selection,event);
+ }
+ function fromPointer(e){
+  const {width,left:l}=hit.getBoundingClientRect();
+  show(Math.floor((e.clientX-l)/width*picked.length),e);
+ }
+ const off=()=>{selection.setAttribute('visibility','hidden');hideTip();};
+ hit.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')fromPointer(e);});
+ hit.addEventListener('click',fromPointer);
+ hit.addEventListener('pointerleave',()=>{if(document.activeElement!==hit)off();});
+ hit.addEventListener('focus',()=>show(index));
+ hit.addEventListener('blur',off);
+ hit.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+   e.preventDefault();
+   show(e.key==='Home'?0:e.key==='End'?picked.length-1:index+(e.key==='ArrowLeft'?-1:1),null,true);
+  }else if(e.key==='Escape')off();
+ });
+}
+
+const tableFields=[
+ ['有消息 TG 群数',r=>r.groups],['上班时间需我方处理事项',r=>r.cases],['上班时间有效回应率',r=>pctOnly(r.effective)],
+ ['5 分钟首响率',r=>pctOnly(r.rate5)],['15 分钟首响率',r=>pctOnly(r.rate15)],
+ ['30 分钟首响率',r=>pctOnly(r.rate30)],['首响均值（分钟）',r=>fmt(r.avg)],
+ ['首响中位数（分钟）',r=>fmt(r.median)],
+ ['去极值：均值／中位数',r=>r.trim.map(v=>fmt(v)).join(' / ')],
+ ['每日去重预警加总（条）',r=>r.alerts],
+ ['每日去重预警日均（条）',r=>fmt(r.alertDays?r.alerts/r.alertDays:null)]
+];
+function matrix(id,title,rows,highlight=[]){
+ const gs=group<0?[...variants,3]:[group];
+ const periods=g=>g===3?[1,2]:variants;
+ const table=$(id);
+ table.classList.toggle('single',group>=0);
+ const header=`<thead><tr><th class="sticky-col" rowspan="2" scope="col">${title}</th>
+  ${gs.map(g=>`<th scope="colgroup" class="group-start" colspan="${periods(g).length}">${groupLabel(g)}</th>`).join('')}</tr><tr>
+  ${gs.flatMap(g=>periods(g).map((p,i)=>`<th scope="col" class="${i===0?'group-start':''} period-${p}">${phaseNo(p)}<span>${esc(D.ops[g][p]?.date??'无记录')}</span></th>`)).join('')}</tr></thead>`;
+ const body=rows.map(([label,get],j)=>`<tr class="${highlight.includes(j)?'highlight':''}"><th scope="row" class="sticky-col">${esc(label)}</th>${
+  gs.flatMap(g=>periods(g).map((p,i)=>`<td class="${i===0?'group-start':''} period-${p}">${D.ops[g][p]?get(D.ops[g][p]):'<span class="empty">—</span>'}</td>`)).join('')}</tr>`).join('');
+ table.innerHTML='<colgroup><col class="metric-col"></colgroup>'+gs.map(g=>`<colgroup span="${periods(g).length}"></colgroup>`).join('')+header+'<tbody>'+body+'</tbody>';
+}
+const itemLabel=c=>c.replace('（原快照未细分）','（未细分）').replace('（专项细分）','');
+function drawCategories(){
+ const gs=group<0?[...variants,3]:[group];
+ const periods=g=>g===3?[1,2]:variants;
+ const table=$('case-table');
+ table.classList.toggle('single',group>=0);
+ const cells=key=>gs.map(g=>{
+  const change=key===null?D.itemChanges[g].total:D.itemChanges[g].items[key];
+  const changeClass=change===null?'empty':change>0?'item-up':change<0?'item-down':'';
+  const rates=periods(g).map((p,i)=>{
+   const row=D.ops[g][p];
+   const pair=key===null?row?.rate15:row?.types[key];
+   return `<td class="${i===0?'group-start':''} period-${p}${pair?.[1]?'':' empty'}">${pctOnly(pair)}</td>`;
+  }).join('');
+  return rates+`<td class="${changeClass}">${change?signed(change):fmt(change)}</td>`;
+ }).join('');
+ table.innerHTML=`<colgroup><col class="metric-col"></colgroup>${gs.map(g=>`<colgroup span="${periods(g).length+1}"></colgroup>`).join('')}
+  <thead><tr><th class="sticky-col" rowspan="2" scope="col">事项类型</th>${
+   gs.map(g=>`<th class="group-start" colspan="${periods(g).length+1}" scope="colgroup">${groupLabel(g)}</th>`).join('')}
+  </tr><tr>${gs.map(g=>periods(g).map((p,i)=>`<th class="${i===0?'group-start':''} period-${p}" scope="col" title="${esc(D.ops[g][p]?.date??'无记录')}">${phaseNo(p)} 期</th>`).join('')+
+   '<th scope="col">贡献<span>百分点</span></th>').join('')}</tr></thead>
+  <tbody>${D.categories.map((cat,i)=>`<tr><th scope="row" class="sticky-col">${esc(itemLabel(cat))}</th>${cells(i)}</tr>`).join('')}</tbody>
+  <tfoot><tr><th scope="row" class="sticky-col">合计</th>${cells(null)}</tr></tfoot>`;
+}
+function drawCohorts(){
+ const gs=activeGroups();
+ $('cohort-table').innerHTML=`<thead><tr><th scope="col">组别</th><th scope="col">两期均活跃</th>
+ <th scope="col">02 期 · 15 分钟首响</th><th scope="col">03 期 · 15 分钟首响</th><th scope="col">变化</th></tr></thead><tbody>${
+  gs.map(g=>{
+   const [n,a,b]=D.cohorts[g];
+   return `<tr><th scope="row">${groupLabel(g)}</th><td>${n} 群</td><td>${ratioHtml(a)}</td><td class="period-2">${ratioHtml(b)}</td><td>${signed(rate(b)-rate(a),1)} 个百分点</td></tr>`;
+  }).join('')}</tbody>`;
+}
+const comparableN=5;
+function breakdownChange(a,b,count,metric){
+ const before=metric(a), after=metric(b);
+ if(before==null||after==null) return '<span class="empty">—</span>';
+ if(Math.min(count(a),count(b))<comparableN) return '<span class="small-n">小样本</span>';
+ return after-before;
+}
+const slaCount=p=>p?.rate15?.[1]??0, slaRate=p=>rate(p?.rate15);
+const replyCount=p=>p?.replies??0, replyMedian=p=>p?.median;
+function breakdownDelta(value,higherBetter,unit){
+ if(typeof value!=='number') return value;
+ if(Math.abs(value)<0.005) return `0.00 ${unit}`;
+ const favorable=higherBetter?value>0:value<0;
+ return `<span class="${favorable?'item-up':'item-down'}">${signed(value)} ${unit}</span>`;
+}
+function drawBreakdown(byRole){
+ const dataset=byRole?D.replyRoles:D.opsGroups;
+ const complete=activeGroups().flatMap(g=>dataset[g].map(row=>{
+  const [a,b]=row.periods.slice(1);
+  return {...row,g,rateChange:breakdownChange(a,b,slaCount,slaRate),midChange:breakdownChange(a,b,replyCount,replyMedian)};
+ }));
+ const sampleCount=byRole?replyCount:slaCount;
+ const primary=byRole?'midChange':'rateChange';
+ const candidates=complete.filter(row=>typeof row[primary]==='number'&&(byRole?row[primary]<0:row[primary]>0));
+ candidates.sort((a,b)=>byRole?a.midChange-b.midChange:slaCount(b.periods[2])-slaCount(a.periods[2]));
+ const best=candidates[0], lead=$(byRole?'role-lead':'group-lead');
+ lead.hidden=!best;
+ if(best){
+  const [,a,b]=best.periods;
+  const name=`${groupLabel(best.g)} ${best.label}`;
+  const timing=`首响中位数 ${fmt(a?.median)} → ${fmt(b?.median)} 分钟`;
+  lead.textContent=byRole?`看板上线后，${name}的${timing}。`:
+   `${name}的 15 分钟首响率从 ${pct(a.rate15)} 升到 ${pct(b.rate15)}${typeof best.midChange==='number'?`，${timing}`:''}。`;
+ }else lead.textContent='';
+
+ const columns=byRole?['有效首响数','中位数（分钟）']:['15 分钟首响率','15 分钟样本','中位数（分钟）'];
+ const changes=byRole?['中位数']:['首响率','中位数'];
+ const nCols=1+3*columns.length+changes.length;
+ const table=$(byRole?'role-detail-table':'group-detail-table');
+ const valueCell=(p,isLatest)=>`${byRole?'':`<td class="group-start${isLatest?' period-2':''}">${pctOnly(p?.rate15)}</td>`}
+  <td class="${byRole?'group-start ':''}${isLatest?'period-2':''}">${p?sampleCount(p):'—'}</td>
+  <td class="${isLatest?'period-2':''}">${fmt(p?.median)}</td>`;
+ table.innerHTML=`<colgroup></colgroup>${variants.map(()=>`<colgroup span="${columns.length}"></colgroup>`).join('')}<colgroup span="${changes.length}"></colgroup>
+ <thead><tr><th scope="col" rowspan="2">${byRole?'首响角色':'运营 Group'}</th>
+ ${variants.map(p=>`<th scope="colgroup" colspan="${columns.length}" class="group-start period-${p}">${phaseNo(p)} 期</th>`).join('')}
+ <th ${byRole?'scope="col"':'scope="colgroup"'} colspan="${changes.length}" class="delta-start">02 → 03 期变化</th></tr>
+ <tr>${variants.map(p=>columns.map((col,i)=>`<th scope="col" class="${i===0?'group-start ':''}period-${p}">${col}</th>`).join('')).join('')}
+ ${changes.map((col,i)=>`<th scope="col" class="${i===0?'delta-start':''}">${col}</th>`).join('')}</tr></thead>
+ ${activeGroups().map(g=>{
+  const rows=complete.filter(row=>row.g===g).sort((a,b)=>{
+   const rank=row=>sampleCount(row.periods[2])+sampleCount(row.periods[1]);
+   return rank(b)-rank(a);
+  });
+  return `<tbody><tr class="business-row"><th scope="rowgroup" colspan="${nCols}">${esc(groupLabel(g))}</th></tr>
+  ${rows.map(row=>`<tr><th scope="row">${esc(row.label)}</th>${row.periods.map((p,i)=>valueCell(p,i===2)).join('')}
+   ${byRole?'':`<td class="delta-start">${breakdownDelta(row.rateChange,true,'百分点')}</td>`}
+   <td class="${byRole?'delta-start':''}">${breakdownDelta(row.midChange,false,'分钟')}</td></tr>`).join('')}</tbody>`;
+ }).join('')}`;
+}
+function drawDetails(){
+ $('detail-scope').textContent=group<0?'全部组别 · 各组实际窗口':groupLabel(group)+' · 三周期';
+ detailFilter.hidden=!['ops-groups','reply-roles'].includes(tab);
+ if(tab==='operating') matrix('data-table','运营指标',tableFields,[4,7]);
+ if(tab==='categories') drawCategories();
+ if(tab==='cohorts') drawCohorts();
+ if(tab==='ops-groups'||tab==='reply-roles') drawBreakdown(tab==='reply-roles');
+}
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function choose(btn){
+ tab=btn.getAttribute('aria-controls');
+ for(const other of tabs){
+  const here=other===btn;
+  other.setAttribute('aria-selected',String(here));other.tabIndex=here?0:-1;
+  $(other.getAttribute('aria-controls')).hidden=!here;
+ }
+ drawDetails();
+}
+for(const [i,btn] of tabs.entries()){
+ btn.addEventListener('click',()=>choose(btn));
+ btn.addEventListener('keydown',event=>{
+  const k=event.key;
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(k))return;
+  event.preventDefault();
+  const next=k==='Home'?0:k==='End'?tabs.length-1:(i+(k==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  choose(tabs[next]);tabs[next].focus();
+ });
+}
+
+drawTrends();drawDaily();drawDetails();
+</script>
+</body>
+</html>
